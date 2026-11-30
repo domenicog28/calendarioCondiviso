@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.webapp.calendarioCondiviso.TokenUtils;
+import com.webapp.calendarioCondiviso.auth.jwt.JwtService;
 import com.webapp.calendarioCondiviso.exception.ExpiredTokenException;
 import com.webapp.calendarioCondiviso.exception.InvitoNotFoundException;
 import com.webapp.calendarioCondiviso.exception.OrganizzazioneNotFoundException;
@@ -27,26 +28,46 @@ public class InvitoServiceImpl implements InvitoService{
 	
 	@Autowired
 	InvitoRepository invitoRepository;
+	
+	@Autowired
+	JwtService jwtService;
 
 	@Override
-	public InvitoResponseDTO inserisciInvito(InvitoCreateDTO createDto) {
-
-		Organizzazione organizzazione = organizzazioneRepository.findById(createDto.getIdOrganizzazione())
-				.orElseThrow(()-> new OrganizzazioneNotFoundException("Organizzazione non trovata!"));
+	public UUID inserisciInvito(String authorization) {
 		
-		Invito invito = invitoMapper.toEntity(createDto);
+		String jwt = authorization.substring(7);
 		
-		invito.setOrganizzazione(organizzazione);
-		
-		invito.setTimeGenerato(ZonedDateTime.now(ZoneId.of("Europe/Rome")));
-		
-		invito.setScadenzaToken(TokenUtils.generaScadenzaTokenInvito());
-		
-		invitoRepository.save(invito);
-		
-		return invitoMapper.toDto(invito);
-		
-		
+		try {
+			
+			final UUID uuidOrg = UUID.fromString(jwtService.estraiUUID(jwt));
+			
+			InvitoCreateDTO createDto = new InvitoCreateDTO(uuidOrg);
+			
+			Organizzazione organizzazione = organizzazioneRepository.findById(uuidOrg)
+					.orElseThrow(() -> new OrganizzazioneNotFoundException("Organizzazione non trovata"));
+			
+			Invito invito = invitoMapper.toEntity(createDto);
+			
+			invito.setOrganizzazione(organizzazione);
+			
+			invito.setTimeGenerato(ZonedDateTime.now(ZoneId.of("Europe/Rome")));
+			
+			invito.setScadenzaToken(TokenUtils.generaScadenzaTokenInvito());
+			
+			invitoRepository.save(invito);
+			
+			InvitoResponseDTO responseDto = invitoMapper.toDto(invito);
+			
+			return responseDto.getIdToken();
+			
+			
+			
+			
+		} catch (IllegalArgumentException ex) {
+			
+			throw new IllegalArgumentException(ex);
+			
+		}
 		
 	}
 

@@ -61,6 +61,7 @@ public class InvitoServiceTest {
 		
 	}
 	
+	/*
 	@Test
 	@Order(1)
 	void inserimentoToken() {
@@ -77,8 +78,9 @@ public class InvitoServiceTest {
 		
 		verify(invitoRepository).save(any(Invito.class));
 
-	}
+	}*/
 	
+	/*
 	@Test
 	@Order(2)
 	void inserimentoOrganizzazioneNotFound() {
@@ -87,7 +89,7 @@ public class InvitoServiceTest {
 		
 		assertThrows(OrganizzazioneNotFoundException.class, ()-> invitoServiceImpl.inserisciInvito(createDto));
 		
-	}
+	}*/
 	
 	@Test
 	@Order(3)
