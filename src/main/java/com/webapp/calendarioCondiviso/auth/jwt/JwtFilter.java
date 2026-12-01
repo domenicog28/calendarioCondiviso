@@ -32,7 +32,7 @@ public class JwtFilter extends OncePerRequestFilter {
 	    
 	    if (path.startsWith("/auth/") || 
 	    	    path.equals("/organizzazioni/registrazione") ||
-	    	    path.startsWith("/utenti/registrazione/")) {
+	    	    path.equals("/utenti/registrazione")) {
 	    	    filterChain.doFilter(request, response);
 	    	    return;
 	    	}

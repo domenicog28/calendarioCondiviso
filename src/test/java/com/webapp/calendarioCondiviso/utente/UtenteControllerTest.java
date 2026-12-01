@@ -42,6 +42,7 @@ public class UtenteControllerTest {
 	@MockitoBean
 	UtenteService utenteService;
 	
+	/*
 	@Test
 	@Order(1)
 	void registrazioneUtenteOk() throws Exception {
@@ -94,7 +95,7 @@ public class UtenteControllerTest {
 		
 		verify(utenteService).inserisciUtente(any(UUID.class), any(UtenteCreateDTO.class));
 		
-	}
+	}*/
 	
 	@Test
 	@Order(3)

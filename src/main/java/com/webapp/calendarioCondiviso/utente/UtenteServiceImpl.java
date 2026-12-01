@@ -17,6 +17,8 @@ import com.webapp.calendarioCondiviso.evento.dto.EventoResponseDTO;
 import com.webapp.calendarioCondiviso.exception.DuplicateEmailException;
 import com.webapp.calendarioCondiviso.exception.OrganizzazioneNotFoundException;
 import com.webapp.calendarioCondiviso.exception.UtenteNotFoundException;
+import com.webapp.calendarioCondiviso.invito.InvitoService;
+import com.webapp.calendarioCondiviso.invito.dto.InvitoResponseDTO;
 import com.webapp.calendarioCondiviso.organizzazione.Organizzazione;
 import com.webapp.calendarioCondiviso.organizzazione.OrganizzazioneRepository;
 import com.webapp.calendarioCondiviso.utente.dto.UtenteCreateDTO;
@@ -46,11 +48,17 @@ public class UtenteServiceImpl implements UtenteService {
 	
 	@Autowired
 	EmailSenderService emailService;
+	
+	@Autowired
+	InvitoService invitoService;
 
 	@Override
-	public void inserisciUtente(UUID uuidOrganizzazione, UtenteCreateDTO createDto) {
-		Organizzazione organizzazione = organizzazioneRepository.findById(uuidOrganizzazione)
-				.orElseThrow(()-> new OrganizzazioneNotFoundException("Organizzazione non trovata!"));
+	public void inserisciUtente(UtenteCreateDTO createDto) {
+		
+		InvitoResponseDTO invitoResponseDto = invitoService.verificaToken(createDto.getTokenInvito());
+		
+		Organizzazione organizzazione = organizzazioneRepository.findById(invitoResponseDto.getIdOrganizzazione())
+				.orElseThrow(() -> new OrganizzazioneNotFoundException("Organizzazione non trovata"));
 		
 		Utente utente = utenteMapper.toEntity(createDto);
 		

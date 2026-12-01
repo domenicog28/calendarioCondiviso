@@ -1,5 +1,7 @@
 package com.webapp.calendarioCondiviso.utente.dto;
 
+import java.util.UUID;
+
 //import java.util.UUID;
 
 import lombok.AllArgsConstructor;
@@ -13,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class UtenteCreateDTO {
 	
-	//private UUID tokenInvito;
+	private UUID tokenInvito;
 
 	private String email;
 

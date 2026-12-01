@@ -18,6 +18,8 @@ public interface OrganizzazioneRepository extends JpaRepository<Organizzazione, 
 	
 	Optional<Organizzazione> findByTokenVerifica (int token);
 	
+	Optional<Organizzazione> findById(UUID uuid);
+	
 	@Modifying
 	@Transactional
 	@Query ("update Organizzazione o set o.verificata = true where o.email = :email")
