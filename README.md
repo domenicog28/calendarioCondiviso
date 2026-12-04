@@ -32,6 +32,7 @@ Da console
 ```bash
 # 1. Clona la repository
 git clone https://github.com/domenicog28/calendarioCondiviso.git
+cd calendarioCondiviso
 
 # 2. Copia il file delle variabili d'ambiente e modifica il .env con i tuoi valori
 cp .env.example .env
@@ -40,6 +41,35 @@ cp .env.example .env
 docker compose up --build -d
 
 ```
+
+## Altre versioni (opzionale)
+
+Selezionare la versione desiderata
+
+```bash
+# Per visualizzare le versioni disponibili
+
+git tag
+
+# Per utilizzare una versione specifica, ad esempio la v1.0.0
+
+git checkout v1.0.0
+
+# Per tornare all'ultima versione presente nel branch principale
+
+git checkout main
+
+# Per aggiornare il codice all'ultima versione
+
+git pull origin main
+```
+**Nota:** ogni release identifica una specifica versione del progetto. Questo consente di scaricare, consultare e testare anche le versioni precedenti, senza perdere la possibilità di utilizzare quella più recente.
+
+**Versioni disponibili**
+
+È possibile consultare tutte le versioni ufficiali del progetto, scaricare i relativi sorgenti e leggere le modifiche introdotte nella pagina delle Release.
+
+
 ## Come avviare la suite dei test
 1. apri il package `src/test/java/com.webapp.calendarioCondiviso`
 2. tasto destro sulla classe `CalendarioCondivisoApplicationTests.java`
