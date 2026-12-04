@@ -93,7 +93,7 @@ public class OrganizzazioneController {
 		
 		UUID uuidInvito = invitoService.inserisciInvito(token);
 		
-		return new ResponseEntity<>(uuidInvito, HttpStatus.OK);
+		return new ResponseEntity<>(uuidInvito, HttpStatus.CREATED);
 		
 	}
 	

@@ -27,6 +27,7 @@ import com.webapp.calendarioCondiviso.auth.SecurityConfigTest;
 import com.webapp.calendarioCondiviso.evento.dto.EventoResponseDTO;
 import com.webapp.calendarioCondiviso.exception.DuplicateEmailException;
 import com.webapp.calendarioCondiviso.exception.OrganizzazioneNotFoundException;
+import com.webapp.calendarioCondiviso.invito.InvitoService;
 import com.webapp.calendarioCondiviso.organizzazione.dto.OrganizzazioneCreateDTO;
 import com.webapp.calendarioCondiviso.organizzazione.dto.OrganizzazioneResponseDTO;
 import com.webapp.calendarioCondiviso.organizzazione.dto.OrganizzazioneUpdateDTO;
@@ -42,6 +43,9 @@ public class OrganizzazioneControllerTest {
 	
 	@MockitoBean
 	OrganizzazioneService organizzazioneService;
+	
+	@MockitoBean
+	InvitoService invitoService;
 	
 	
 	@Test
@@ -239,6 +243,40 @@ public class OrganizzazioneControllerTest {
 
 		verify(organizzazioneService).cercaPerUUID(any(UUID.class));
 
+	}
+	
+	@Test
+	@Order(11)
+	void inserimentoInvito() throws Exception {
+		
+		String authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoiVVNFUiIsImlhdCI6MTc2NDg0MDAwMCwiZXhwIjoyMDc5NDAwMDAwfQ.dummySignatureForTestingOnly123456789";
+		
+		UUID uuid = UUID.fromString("00000000-0000-0000-0000-000000000000");
+		
+		when(invitoService.inserisciInvito(any(String.class))).thenReturn(uuid);
+		
+		this.mockMvc.perform(MockMvcRequestBuilders.get("/organizzazioni/generaInvito").header("Authorization", authorization))
+			.andExpect(MockMvcResultMatchers.status().isCreated())
+			.andReturn();
+		
+		verify(invitoService).inserisciInvito(any(String.class));
+		
+	}
+	
+	@Test
+	@Order(12)
+	void inserimentoInvitoOrganizzazioneNotFound() throws Exception {
+		
+		String authorization = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoiVVNFUiIsImlhdCI6MTc2NDg0MDAwMCwiZXhwIjoyMDc5NDAwMDAwfQ.dummySignatureForTestingOnly123456789";
+		
+		doThrow(OrganizzazioneNotFoundException.class).when(invitoService).inserisciInvito(any(String.class));
+		
+		this.mockMvc.perform(MockMvcRequestBuilders.get("/organizzazioni/generaInvito").header("Authorization", authorization))
+			.andExpect(MockMvcResultMatchers.status().isNotFound())
+			.andReturn();
+		
+		verify(invitoService).inserisciInvito(any(String.class));
+		
 	}
 	
 	

@@ -42,7 +42,7 @@ public class UtenteControllerTest {
 	@MockitoBean
 	UtenteService utenteService;
 	
-	/*
+	
 	@Test
 	@Order(1)
 	void registrazioneUtenteOk() throws Exception {
@@ -50,6 +50,7 @@ public class UtenteControllerTest {
 		UUID uuid = UUID.fromString("00000000-0000-0000-0000-000000000000");
 		
 		UtenteCreateDTO createDto = UtenteCreateDTO.builder()
+				.tokenInvito(uuid)
 				.email("prova@test.it")
 				.password("123Prova!")
 				.nome("Marco")
@@ -59,13 +60,13 @@ public class UtenteControllerTest {
 
 		String json = objectMapper.writeValueAsString(createDto);
 		
-		this.mockMvc.perform(MockMvcRequestBuilders.post("/utenti/registrazione/{uuidOrganizzazione}", uuid.toString())
+		this.mockMvc.perform(MockMvcRequestBuilders.post("/utenti/registrazione")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json))
 				.andExpect(MockMvcResultMatchers.status().isCreated())
 				.andReturn();
 		
-		verify(utenteService).inserisciUtente(any(UUID.class), any(UtenteCreateDTO.class));
+		verify(utenteService).inserisciUtente(any(UtenteCreateDTO.class));
 		
 	}
 	
@@ -76,6 +77,7 @@ public class UtenteControllerTest {
 		UUID uuid = UUID.fromString("00000000-0000-0000-0000-000000000000");
 		
 		UtenteCreateDTO createDto = UtenteCreateDTO.builder()
+				.tokenInvito(uuid)
 				.email("prova@test.it")
 				.password("123Prova!")
 				.nome("Marco")
@@ -85,17 +87,17 @@ public class UtenteControllerTest {
 
 		String json = objectMapper.writeValueAsString(createDto);
 		
-		doThrow(DuplicateEmailException.class).when(utenteService).inserisciUtente(any(UUID.class), any(UtenteCreateDTO.class));
+		doThrow(DuplicateEmailException.class).when(utenteService).inserisciUtente(any(UtenteCreateDTO.class));
 		
-		this.mockMvc.perform(MockMvcRequestBuilders.post("/utenti/registrazione/{uuidOrganizzazione}", uuid.toString())
+		this.mockMvc.perform(MockMvcRequestBuilders.post("/utenti/registrazione")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json))
 				.andExpect(MockMvcResultMatchers.status().isConflict())
 				.andReturn();
 		
-		verify(utenteService).inserisciUtente(any(UUID.class), any(UtenteCreateDTO.class));
+		verify(utenteService).inserisciUtente(any(UtenteCreateDTO.class));
 		
-	}*/
+	}
 	
 	@Test
 	@Order(3)

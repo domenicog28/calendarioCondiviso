@@ -86,17 +86,21 @@ public class UtenteServiceTest {
 	
 	@BeforeEach
 	void setup() {
+		
+		
 		organizzazione = Organizzazione.builder().email("prova@test.it").passwordHash("123Prova!")
 				.descrizione("Squadra Calcio").tokenVerifica(123456).scadenzaToken(scadenza).build();
 		
-		createDto = UtenteCreateDTO.builder().tokenInvito(uuid).email("prova@test.it").password("123Ciao!").nome("Marco").cognome("Rossi").build();
+		createDto = UtenteCreateDTO.builder().tokenInvito(uuid2).email("prova@test.it").password("123Ciao!").nome("Marco").cognome("Rossi").build();
 		
-		utente = Utente.builder().organizzazione(organizzazione).email("prova").passwordHash("123Prova!").cognome("Rossi").nome("Marco").tokenVerifica(123456).scadenzaToken(scadenza).build();
+		invitoResponseDto = InvitoResponseDTO.builder().idToken(uuid2).idOrganizzazione(uuid)
+				.scadenzaToken(ZonedDateTime.now().plusHours(1)).build();
 		
-		invitoResponseDto = 		InvitoResponseDTO.builder().idToken(uuid2).idOrganizzazione(organizzazione.getIdOrganizzazione()).scadenzaToken(ZonedDateTime.now().plusHours(1))				.build();
+		utente = Utente.builder().organizzazione(organizzazione).email("prova").passwordHash("123Prova!").cognome("Rossi").nome("Marco")
+				.tokenVerifica(123456).scadenzaToken(scadenza).build();
 	}
 	
-	/*
+	
 	@Test
 	@Order(1)
 	void inserimentoUtente() {
@@ -110,7 +114,7 @@ public class UtenteServiceTest {
 
 		utenteServiceImpl.inserisciUtente(createDto);
 		
-		verify(emailService).sendTokenEmail(anyString(), anyString());
+		verify(invitoService).verificaToken(any(UUID.class));
 		
 		verify(organizzazioneRepository).findById(any(UUID.class));
 		
@@ -119,8 +123,11 @@ public class UtenteServiceTest {
 		verify(utenteMapper).toEntity(any(UtenteCreateDTO.class));
 		
 		verify(utenteRepository).save(any(Utente.class));
+		
+		verify(emailService).sendTokenEmail(anyString(), anyString());
 
 	}
+	
 	
 	@Test
 	@Order(2)
@@ -136,7 +143,7 @@ public class UtenteServiceTest {
 		when(utenteRepository.save(any(Utente.class))).thenThrow(DataIntegrityViolationException.class);
 
 		assertThrows(DuplicateEmailException.class, () -> utenteServiceImpl.inserisciUtente(createDto));
-	}*/
+	}
 	
 	@Test
 	@Order(3)

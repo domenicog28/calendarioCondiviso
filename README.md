@@ -40,6 +40,19 @@ cp .env.example .env
 docker compose up --build -d
 
 ```
+## Come avviare la suite dei test
+1. apri il package `src/test/java/com.webapp.calendarioCondiviso`
+2. tasto destro sulla classe `CalendarioCondivisoApplicationTests.java`
+3. `Run As` > `JUnitTest`
+
+# 2. Copia il file delle variabili d'ambiente e modifica il .env con i tuoi valori
+cp .env.example .env
+
+# 3. Avvia i container Docker
+docker compose up --build -d
+
+
+
 &nbsp;
 ## Variabili d'ambiente
 
@@ -77,11 +90,12 @@ Utilizzare PostMan
 | DELETE | /organizzazioni/elimina/{uuid} | Elimina organizzazione |
 | GET | /organizzazioni/{uuid}/utenti | Recupera utenti organizzazione |
 | GET | /organizzazioni/{uuid}/eventi | Recupera eventi organizzazione |
+| GET | /organizzazioni/generaInvito | Genera un Invito per la registrazione di un nuovo utente |
 
 ### Utenti
 | Metodo | URL | Descrizione |
 | --- | --- | --- |
-| POST | /utenti/registrazione/{uuidOrganizzazione} | Registra nuovo utente |
+| POST | /utenti/registrazione | Registra nuovo utente |
 | GET | /utenti/{uuid} | Recupera dati utente |
 | PUT | /utenti/modifica/{uuid} | Modifica dati utente |
 | DELETE | /utenti/elimina/{uuid} | Elimina utente |
@@ -95,11 +109,6 @@ Utilizzare PostMan
 | PUT | /eventi/modifica/{uuid} | Modifica dati evento |
 | DELETE | /eventi/elimina/{uuid} | Elimina evento |
 
-### Inviti
-| Metodo | URL | Descrizione |
-| --- | --- | --- |
-| POST | /inviti/registrazione | Registra nuovo invito |
-
 
 ## Autenticazione
 Per gli endpoints diversi da:
@@ -109,7 +118,7 @@ Per gli endpoints diversi da:
 | POST | /auth/login |
 | POST | /auth/refresh |
 | POST | /organizzazioni/registrazione |
-| POST | /utenti/registrazione/{uuidOrganizzazione} |
+| POST | /utenti/registrazione|
 
 è necessario effettuare il login, recuperare dal Header della risposta di login l'access Token e impostarlo nel Header della nuova richiesta (Key: Authorization value: Bearer + accessToken)
 
@@ -154,10 +163,12 @@ Gli endpoints possono essere testati tramite Postman su `http://localhost:8080`
 ```
 
 
-`/utenti/registrazione/{uuidOrganizzazione}`
+`/utenti/registrazione`
+<br>Il **tokenInvito** va recuperato dal body della risposta all'endpoint `/organizzazioni/generaInvito`
 
 ```json
 {
+    "tokenInvito":"eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"
     "email": "utente@gmail.com",
     "password": "password123",
     "nome": "Mario",
@@ -198,14 +209,6 @@ Gli endpoints possono essere testati tramite Postman su `http://localhost:8080`
     "timeInizio": "2026-06-10T10:00:00+02:00",
     "timeFine": "2026-06-10T11:00:00+02:00",
     "timeNotifica": "2026-06-10T09:00:00+02:00"
-}
-```
-
-`/inviti/registrazione`
-
-```json
-{
-    "idOrganizzazione": "uuid-organizzazione"
 }
 ```
 
