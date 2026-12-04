@@ -32,6 +32,8 @@ import com.webapp.calendarioCondiviso.evento.EventoRepository;
 import com.webapp.calendarioCondiviso.evento.dto.EventoResponseDTO;
 import com.webapp.calendarioCondiviso.exception.DuplicateEmailException;
 import com.webapp.calendarioCondiviso.exception.UtenteNotFoundException;
+import com.webapp.calendarioCondiviso.invito.InvitoService;
+import com.webapp.calendarioCondiviso.invito.dto.InvitoResponseDTO;
 import com.webapp.calendarioCondiviso.organizzazione.Organizzazione;
 import com.webapp.calendarioCondiviso.organizzazione.OrganizzazioneRepository;
 import com.webapp.calendarioCondiviso.utente.dto.UtenteCreateDTO;
@@ -61,6 +63,9 @@ public class UtenteServiceTest {
 	@Mock
 	EmailSenderService emailService;
 	
+	@Mock
+	InvitoService invitoService;
+	
 	@InjectMocks
 	UtenteServiceImpl utenteServiceImpl;
 	
@@ -68,35 +73,48 @@ public class UtenteServiceTest {
 	
 	UUID uuid = UUID.fromString("00000000-0000-0000-0000-000000000001");
 	
+	UUID uuid2 = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+	
 	private UtenteCreateDTO createDto = new UtenteCreateDTO();
 	
 	private Utente utente;
 	
 	private Organizzazione organizzazione;
 	
+	private InvitoResponseDTO invitoResponseDto;
+	
 	
 	@BeforeEach
 	void setup() {
+		
+		
 		organizzazione = Organizzazione.builder().email("prova@test.it").passwordHash("123Prova!")
 				.descrizione("Squadra Calcio").tokenVerifica(123456).scadenzaToken(scadenza).build();
 		
-		createDto = UtenteCreateDTO.builder().email("prova@test.it").password("123Ciao!").nome("Marco").cognome("Rossi").build();
+		createDto = UtenteCreateDTO.builder().tokenInvito(uuid2).email("prova@test.it").password("123Ciao!").nome("Marco").cognome("Rossi").build();
 		
-		utente = Utente.builder().organizzazione(organizzazione).email("prova").passwordHash("123Prova!").cognome("Rossi").nome("Marco").tokenVerifica(123456).scadenzaToken(scadenza).build();
+		invitoResponseDto = InvitoResponseDTO.builder().idToken(uuid2).idOrganizzazione(uuid)
+				.scadenzaToken(ZonedDateTime.now().plusHours(1)).build();
+		
+		utente = Utente.builder().organizzazione(organizzazione).email("prova").passwordHash("123Prova!").cognome("Rossi").nome("Marco")
+				.tokenVerifica(123456).scadenzaToken(scadenza).build();
 	}
+	
 	
 	@Test
 	@Order(1)
 	void inserimentoUtente() {
+		when(invitoService.verificaToken(any(UUID.class))).thenReturn(invitoResponseDto);
+		
 		when(organizzazioneRepository.findById(any(UUID.class))).thenReturn(Optional.of(organizzazione));
 
 		when(utenteMapper.toEntity(any(UtenteCreateDTO.class))).thenReturn(utente);
 
 		when(passwordEncoder.encode(anyString())).thenReturn("123Prova!");
 
-		utenteServiceImpl.inserisciUtente(uuid, createDto);
+		utenteServiceImpl.inserisciUtente(createDto);
 		
-		verify(emailService).sendTokenEmail(anyString(), anyString());
+		verify(invitoService).verificaToken(any(UUID.class));
 		
 		verify(organizzazioneRepository).findById(any(UUID.class));
 		
@@ -105,12 +123,17 @@ public class UtenteServiceTest {
 		verify(utenteMapper).toEntity(any(UtenteCreateDTO.class));
 		
 		verify(utenteRepository).save(any(Utente.class));
+		
+		verify(emailService).sendTokenEmail(anyString(), anyString());
 
 	}
+	
 	
 	@Test
 	@Order(2)
 	void emailUtenteDuplicata() {
+		when(invitoService.verificaToken(any(UUID.class))).thenReturn(invitoResponseDto);
+		
 		when(organizzazioneRepository.findById(any(UUID.class))).thenReturn(Optional.of(organizzazione));
 		
 		when(passwordEncoder.encode(anyString())).thenReturn("123Prova!");
@@ -119,7 +142,7 @@ public class UtenteServiceTest {
 		
 		when(utenteRepository.save(any(Utente.class))).thenThrow(DataIntegrityViolationException.class);
 
-		assertThrows(DuplicateEmailException.class, () -> utenteServiceImpl.inserisciUtente(uuid, createDto));
+		assertThrows(DuplicateEmailException.class, () -> utenteServiceImpl.inserisciUtente(createDto));
 	}
 	
 	@Test

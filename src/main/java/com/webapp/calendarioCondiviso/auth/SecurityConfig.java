@@ -42,7 +42,7 @@ public class SecurityConfig {
 			.csrf(AbstractHttpConfigurer::disable)
 				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/auth/**", "/organizzazioni/registrazione", "/utenti/registrazione/**").permitAll()
+						.requestMatchers("/auth/**", "/organizzazioni/registrazione", "/utenti/registrazione").permitAll()
 						.requestMatchers("/organizzazioni/**","/utenti/**","/eventi/**","/inviti/**").authenticated()
 						.anyRequest()
 						.authenticated())

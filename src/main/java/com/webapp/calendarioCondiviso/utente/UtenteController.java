@@ -28,10 +28,10 @@ public class UtenteController {
 	@Autowired
 	UtenteService utenteService;
 	
-	@PostMapping(path = "/registrazione/{uuidOrganizzazione}", consumes = MediaType.APPLICATION_JSON_VALUE)
-	private ResponseEntity<?> registrazioneUtente (@PathVariable UUID uuidOrganizzazione, @RequestBody UtenteCreateDTO createDto) {
+	@PostMapping(path = "/registrazione", consumes = MediaType.APPLICATION_JSON_VALUE)
+	private ResponseEntity<?> registrazioneUtente (@RequestBody UtenteCreateDTO createDto) {
 		
-		utenteService.inserisciUtente(uuidOrganizzazione, createDto);
+		utenteService.inserisciUtente(createDto);
 		
 		return new ResponseEntity<>("Utente registrato con successo!", HttpStatus.CREATED);
 		

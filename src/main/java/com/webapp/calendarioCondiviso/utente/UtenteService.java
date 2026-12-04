@@ -10,7 +10,7 @@ import com.webapp.calendarioCondiviso.utente.dto.UtenteUpdateDTO;
 
 public interface UtenteService {
 
-	public void inserisciUtente(UUID uuidOrganizzazione, UtenteCreateDTO createDto);
+	public void inserisciUtente(UtenteCreateDTO createDto);
 
 	public void modificaUtente(UUID uuid, UtenteUpdateDTO updateDto);
 

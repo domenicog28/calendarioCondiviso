@@ -1,15 +1,14 @@
 package com.webapp.calendarioCondiviso;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
+import org.junit.platform.suite.api.SelectClasses;
+import org.junit.platform.suite.api.Suite;
+
+@Suite
+@SelectClasses({ 
+	ControllerTestSuite.class,
+	ServiceTestSuite.class,
+	RepositoryTestSuite.class })
 class CalendarioCondivisoApplicationTests {
-
-	@Test
-	void contextLoads() {
-	}
 
 }
